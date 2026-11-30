@@ -31,10 +31,9 @@ try {
 runCmd("git pull --rebase origin main", adminDir);
 runCmd("git push origin main", adminDir);
 
+// Trigger git sync: 13:54
 runCmd("git add -A", rootDir);
-try {
-  runCmd('git commit -m "optimize product sorting, fix home deals image sync and admin vendor approvals"', rootDir);
-} catch (e) {}
+runCmd('git commit -m "optimize product sorting, fix home deals image sync and admin vendor approvals"', rootDir);
 runCmd("git pull --rebase origin main", rootDir);
 runCmd("git push origin main", rootDir);
 

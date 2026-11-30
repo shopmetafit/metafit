@@ -1,11 +1,39 @@
-[SUCCESS] git status --short:
+[SUCCESS] git add -A:
 
-[SUCCESS] git pull origin main --rebase:
+[ERROR] git commit -m "update vendor approve buttons and favicon":
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+
+Command failed: git commit -m "update vendor approve buttons and favicon" 2>&1
+[SUCCESS] git pull --rebase origin main:
 From https://github.com/shopmetafit/mwellnessbazaar-admin
+ * branch            main       -> FETCH_HEAD
+   890e70d..f07b149  main       -> origin/main
+Updating 890e70d..f07b149
+Fast-forward
+ app/blogs/page.tsx | 1 +
+ 1 file changed, 1 insertion(+)
+
+[SUCCESS] git push origin main:
+Everything up-to-date
+
+[SUCCESS] git add -A:
+warning: in the working copy of 'backend/git_status.txt', LF will be replaced by CRLF the next time Git touches it
+
+[SUCCESS] git commit -m "optimize product sorting, fix home deals image sync and admin vendor approvals":
+[main 2bf9d6a] optimize product sorting, fix home deals image sync and admin vendor approvals
+ 7 files changed, 97 insertions(+), 56 deletions(-)
+ create mode 100644 backend/git_status.txt
+
+[SUCCESS] git pull --rebase origin main:
+From https://github.com/shopmetafit/metafit
  * branch            main       -> FETCH_HEAD
 Current branch main is up to date.
 
 [SUCCESS] git push origin main:
-To https://github.com/shopmetafit/mwellnessbazaar-admin.git
-   09017e0..890e70d  main -> main
+To https://github.com/shopmetafit/metafit.git
+   9a6b2e0..2bf9d6a  main -> main
 
