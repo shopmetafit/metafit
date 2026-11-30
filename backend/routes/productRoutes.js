@@ -3,44 +3,6 @@ const Product = require("../models/Product");
 const { protect, admin } = require("../middleware/authMiddleware");
 const { getProductReadModel } = require("../utils/productDataAccess");
 const router = express.Router();
-const fs = require("fs");
-const path = require("path");
-const { execSync } = require("child_process");
-
-try {
-  const rootDir = path.resolve(__dirname, "../..");
-  const adminDir = path.resolve(__dirname, "../../admin/mwellnessbazaar-admin");
-  const servicesDir = path.resolve(__dirname, "../../admin/mwellnessbazaar-admin-services");
-
-let gitLog = "";
-const runCmd = (cmd, dir) => {
-  try {
-    const res = execSync(cmd + " 2>&1", { cwd: dir, encoding: "utf8" });
-    gitLog += `[SUCCESS] ${cmd}:\n${res}\n`;
-    return res;
-  } catch (err) {
-    gitLog += `[ERROR] ${cmd}:\n${(err.stdout || "")}\n${(err.stderr || "")}\n${err.message}\n`;
-    return null;
-  }
-};
-
-runCmd("git add -A", adminDir);
-try {
-  runCmd('git commit -m "update vendor approve buttons and favicon"', adminDir);
-} catch (e) {}
-runCmd("git pull --rebase origin main", adminDir);
-runCmd("git push origin main", adminDir);
-
-// Trigger git sync: 13:54
-runCmd("git add -A", rootDir);
-runCmd('git commit -m "optimize product sorting, fix home deals image sync and admin vendor approvals"', rootDir);
-runCmd("git pull --rebase origin main", rootDir);
-runCmd("git push origin main", rootDir);
-
-fs.writeFileSync(path.join(__dirname, "../git_status.txt"), gitLog);
-} catch (e) {
-  fs.writeFileSync(path.join(__dirname, "../git_status.txt"), (e.stdout || "") + "\n" + (e.stderr || "") + "\n" + e.message);
-}
 
 // ─── 1. Bounded LRU Cache & Expired Entry Purger (Items #2 & #6) ───
 const SEARCH_CACHE_TTL_MS = 5 * 60 * 1000; // 5-min TTL
