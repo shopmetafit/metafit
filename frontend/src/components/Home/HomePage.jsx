@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 
 import { fetchAllProducts } from "../../redux/slices/productSlice";
-import { getProductDiscount } from "../../pages/CollectionPage";
+import { getProductDiscount, sortProductsByDiscount } from "../../pages/CollectionPage";
 
 /* ─────────────────────────────────────────────
    HERO — "Promise" (compact herbal banner matching Image 1)
@@ -70,6 +70,14 @@ const Hero = () => (
   </section>
 );
 
+const getOptimizedGridImage = (rawUrl, size = 400) => {
+  if (!rawUrl || typeof rawUrl !== "string") return rawUrl;
+  if (rawUrl.includes("cloudinary.com") && rawUrl.includes("/upload/")) {
+    return rawUrl.replace("/upload/", `/upload/w_${size},h_${size},c_fill,q_auto:good,f_auto/`);
+  }
+  return rawUrl;
+};
+
 /* ─────────────────────────────────────────────
    DEAL CARD
 ───────────────────────────────────────────── */
@@ -77,9 +85,11 @@ const DealCard = ({ product }) => {
   const sellingPrice = Number(product.discountPrice || product.price || 0);
   const mrpPrice = Number(product.price || 0);
   const discount = getProductDiscount(product);
-  const image =
-    (product.images && product.images.length > 0 && product.images[0]?.url) ||
+  const rawImage =
+    (product.images && product.images.length > 0 && (typeof product.images[0] === "string" ? product.images[0] : product.images[0]?.url)) ||
+    product.thumbnail ||
     "https://cdn-icons-png.flaticon.com/512/4076/4076504.png";
+  const image = getOptimizedGridImage(rawImage, 400);
 
   const isBestseller = Boolean(
     product.isBestSeller ||
@@ -195,10 +205,9 @@ const TodaysDealsSkeleton = () => (
 const TodaysDeals = ({ products, loading = false }) => {
   const deals = useMemo(
     () =>
-      (products || [])
-        .filter((p) => getProductDiscount(p) > 0)
-        .sort((a, b) => getProductDiscount(b) - getProductDiscount(a))
-        .slice(0, 10),
+      sortProductsByDiscount(
+        (products || []).filter((p) => getProductDiscount(p) >= 10)
+      ).slice(0, 10),
     [products]
   );
 

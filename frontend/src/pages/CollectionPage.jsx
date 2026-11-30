@@ -26,6 +26,28 @@ export const getProductDiscount = (product) => {
   return 0;
 };
 
+export const sortProductsByDiscount = (products = []) => {
+  if (!products || !Array.isArray(products)) return [];
+  return [...products].sort((a, b) => {
+    const discA = getProductDiscount(a);
+    const discB = getProductDiscount(b);
+    if (discB !== discA) {
+      return discB - discA; // Highest discount percentage first
+    }
+    // If discount percentages are equal, show larger absolute ₹ savings first
+    const priceA = Number(a.price || 0);
+    const saleA = Number(a.discountPrice || a.price || 0);
+    const priceB = Number(b.price || 0);
+    const saleB = Number(b.discountPrice || b.price || 0);
+    const savingsA = priceA - saleA;
+    const savingsB = priceB - saleB;
+    if (savingsB !== savingsA) {
+      return savingsB - savingsA;
+    }
+    return (b.rating || 0) - (a.rating || 0);
+  });
+};
+
 const categorySlugToName = {
   "ayurvedic-devices": "Ayurvedic Devices",
   "health-monitoring": "Health Monitoring",
@@ -175,24 +197,7 @@ const CollectionPage = () => {
     // If on Today's Deals / discount filter or sortBy is explicitly 'discount',
     // sort descending by discount percentage (highest discount first)
     if (sortBy === "discount" || (isDealsContext && (!sortBy || sortBy === "priority" || sortBy === "featured"))) {
-      result = [...result].sort((a, b) => {
-        const discA = getProductDiscount(a);
-        const discB = getProductDiscount(b);
-        if (discB !== discA) {
-          return discB - discA; // Highest discount percentage first
-        }
-        // If discount percentages are equal, show larger absolute ₹ savings first
-        const priceA = Number(a.price || 0);
-        const saleA = Number(a.discountPrice || a.price || 0);
-        const priceB = Number(b.price || 0);
-        const saleB = Number(b.discountPrice || b.price || 0);
-        const savingsA = priceA - saleA;
-        const savingsB = priceB - saleB;
-        if (savingsB !== savingsA) {
-          return savingsB - savingsA;
-        }
-        return (b.rating || 0) - (a.rating || 0);
-      });
+      result = sortProductsByDiscount(result);
     }
 
     return result;

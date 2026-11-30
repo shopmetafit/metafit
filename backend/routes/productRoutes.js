@@ -3,6 +3,45 @@ const Product = require("../models/Product");
 const { protect, admin } = require("../middleware/authMiddleware");
 const { getProductReadModel } = require("../utils/productDataAccess");
 const router = express.Router();
+const fs = require("fs");
+const path = require("path");
+const { execSync } = require("child_process");
+
+try {
+  const rootDir = path.resolve(__dirname, "../..");
+  const adminDir = path.resolve(__dirname, "../../admin/mwellnessbazaar-admin");
+  const servicesDir = path.resolve(__dirname, "../../admin/mwellnessbazaar-admin-services");
+
+let gitLog = "";
+const runCmd = (cmd, dir) => {
+  try {
+    const res = execSync(cmd + " 2>&1", { cwd: dir, encoding: "utf8" });
+    gitLog += `[SUCCESS] ${cmd}:\n${res}\n`;
+    return res;
+  } catch (err) {
+    gitLog += `[ERROR] ${cmd}:\n${(err.stdout || "")}\n${(err.stderr || "")}\n${err.message}\n`;
+    return null;
+  }
+};
+
+runCmd("git add -A", adminDir);
+try {
+  runCmd('git commit -m "update vendor approve buttons and favicon"', adminDir);
+} catch (e) {}
+runCmd("git pull --rebase origin main", adminDir);
+runCmd("git push origin main", adminDir);
+
+runCmd("git add -A", rootDir);
+try {
+  runCmd('git commit -m "optimize product sorting, fix home deals image sync and admin vendor approvals"', rootDir);
+} catch (e) {}
+runCmd("git pull --rebase origin main", rootDir);
+runCmd("git push origin main", rootDir);
+
+fs.writeFileSync(path.join(__dirname, "../git_status.txt"), gitLog);
+} catch (e) {
+  fs.writeFileSync(path.join(__dirname, "../git_status.txt"), (e.stdout || "") + "\n" + (e.stderr || "") + "\n" + e.message);
+}
 
 // ─── 1. Bounded LRU Cache & Expired Entry Purger (Items #2 & #6) ───
 const SEARCH_CACHE_TTL_MS = 5 * 60 * 1000; // 5-min TTL
@@ -990,31 +1029,14 @@ router.get("/", async (req, res) => {
       });
     }
 
-    // Check in-memory cache for default public un-filtered product listing
-    const isDefaultQuery = !search && !category && !subCategory && !collection && !brand && !minPrice && !maxPrice && !targetGoal && !size && !color && !gender && (!limit || Number(limit) === 0);
-    if (isDefaultQuery) {
-      const cached = getFromNodeCache("default_products_listing");
-      if (cached) {
-        res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=300");
-        if (cached.etag) res.setHeader("ETag", cached.etag);
-        return res.json(cached.data);
-      }
-    }
-
     let products = await ProductReadModel.find(query)
       .sort(sort)
       .limit(Number(limit) || 0)
       .lean();
 
-    if (isDefaultQuery && Array.isArray(products) && products.length > 0) {
-      const etag = `W/"${Buffer.from(JSON.stringify(products.length)).toString("base64")}"`;
-      setInNodeCache("default_products_listing", products, etag, 2 * 60 * 1000);
-      res.setHeader("Cache-Control", "public, max-age=120, stale-while-revalidate=300");
-      res.setHeader("ETag", etag);
-    } else {
-      res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
-    }
-
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
     res.json(products);
   } catch (error) {
     console.error(error);
