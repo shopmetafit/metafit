@@ -19,7 +19,7 @@ const normalizeCodeSegment = (value, fallback) => {
 };
 
 const buildBulkCode = (prefix, vendorId, productId) => {
-  const vendorPart = normalizeCodeSegment(vendorId, "VEND").slice(-4);
+  const vendorPart = normalizeCodeSegment(vendorId, "VEND").slice(-8);
   const productPart = normalizeCodeSegment(productId, "PROD").slice(-4);
   return `${prefix}-${vendorPart}-${productPart}`;
 };
