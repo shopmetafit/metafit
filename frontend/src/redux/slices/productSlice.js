@@ -62,7 +62,9 @@ export const fetchAllProducts = createAsyncThunk(
   "products/fetchAll",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/products`);
+      const response = await axios.get(
+        `${import.meta.env.VITE_BACKEND_URL}/api/products?_t=${Date.now()}`
+      );
       // console.log("API Response 54:", response.data);
       return response.data; // Assuming your backend returns { products: [...] }
     } catch (error) {
@@ -70,14 +72,6 @@ export const fetchAllProducts = createAsyncThunk(
         error.response?.data?.message || "Failed to fetch products"
       );
     }
-  },
-  {
-    condition: (_, { getState }) => {
-      const { products } = getState();
-      if (products?.allProducts && products.allProducts.length > 0) {
-        return false; // Skip network fetch if products are already present in store
-      }
-    },
   }
 );
 
@@ -114,7 +108,6 @@ export const updateProduct = createAsyncThunk(
 );
 
 // Async thunk to fetch similar product
-
 export const fetchSimilarProduct = createAsyncThunk(
   "products/fetchSimilarProducts",
   async ({ id }) => {
@@ -122,6 +115,20 @@ export const fetchSimilarProduct = createAsyncThunk(
       `${import.meta.env.VITE_BACKEND_URL}/api/products/similar/${id}`
     );
     return response.data;
+  },
+  {
+    condition: ({ id }, { getState }) => {
+      const { products } = getState();
+      if (products?.similarLoading) return false;
+      const currentSelectedId = products?.selectedProduct?._id || products?.selectedProduct?.id;
+      if (
+        currentSelectedId === id &&
+        Array.isArray(products?.similarProducts) &&
+        products.similarProducts.length > 0
+      ) {
+        return false; // Skip redundant network fetch if already loaded for this product
+      }
+    },
   }
 );
 
