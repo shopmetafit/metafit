@@ -45,9 +45,7 @@ const baseFooterColumns = [
   {
     heading: "Grow with Us",
     links: [
-      { label: "Become a Seller", href: "/vendor-register", icon: Store },
-      { label: "Become a Vendor", href: "https://partner.mwellnessbazaar.com/become-vendor", external: true, icon: Briefcase },
-      { label: "Affiliate enquiries", href: "mailto:info@metafitwellness.com?subject=Affiliate%20enquiry", external: true, icon: Handshake },
+      { label: "Become a Seller", href: "https://partner.mwellnessbazaar.com/become-vendor", icon: Store }, ,
       { label: "@mwellnessbazaar", href: "https://www.instagram.com/mwellnessbazaar", external: true, icon: Instagram },
       { label: "mWellness Bazaar", href: "https://www.facebook.com/mwellnessbazaar", external: true, icon: Facebook },
     ],
@@ -154,9 +152,8 @@ const Footer = () => {
             {allColumns.map((col, idx) => (
               <div
                 key={col.heading}
-                className={`pb-5 border-b border-white/10 sm:border-b-0 sm:pb-0 ${
-                  idx === 0 ? "lg:pr-6" : idx === allColumns.length - 1 ? "lg:pl-6" : "lg:px-6"
-                }`}
+                className={`pb-5 border-b border-white/10 sm:border-b-0 sm:pb-0 ${idx === 0 ? "lg:pr-6" : idx === allColumns.length - 1 ? "lg:pl-6" : "lg:px-6"
+                  }`}
               >
                 <div className="inline-flex items-center bg-[#242221]/90 border border-white/30 rounded-full px-4 py-1.5 mb-4 shadow-xs">
                   <h3 className="font-serif text-sm sm:text-base font-bold text-white whitespace-nowrap tracking-wide">
@@ -210,9 +207,8 @@ const Footer = () => {
             ].map((badge, idx) => (
               <div
                 key={badge.title}
-                className={`flex items-center gap-3 py-1 ${
-                  idx === 0 ? "md:pr-6" : idx === 2 ? "md:pl-6" : "md:px-6"
-                }`}
+                className={`flex items-center gap-3 py-1 ${idx === 0 ? "md:pr-6" : idx === 2 ? "md:pl-6" : "md:px-6"
+                  }`}
               >
                 <span className="text-2xl flex-shrink-0">{badge.icon}</span>
                 <div>
