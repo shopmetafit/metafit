@@ -552,7 +552,7 @@ async function processPaymentCompletion({
   const cityPart = sa.city && sa.city !== "Not provided" ? sa.city : "";
   const statePart = sa.state && sa.state !== "Not provided" ? sa.state : "";
   const pinRaw = sa.postalCode || sa.pincode || "";
-  const pinPart = pinRaw && pinRaw !== "Not provided" ? `PIN: ${pinRaw}` : "";
+  const pinPart = pinRaw && pinRaw !== "Not provided" ? String(pinRaw).trim() : "";
   const countryPart = sa.country && sa.country !== "Not provided" ? sa.country : "";
   const addressStr = [streetPart, cityPart, statePart, pinPart, countryPart].filter(Boolean).join(", ") || "Not provided";
   const totalAmount = order.totalPrice;
