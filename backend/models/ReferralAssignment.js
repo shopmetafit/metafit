@@ -111,7 +111,7 @@ referralAssignmentSchema.index(
 );
 referralAssignmentSchema.index(
   { productId: 1, externalVendorId: 1, assignedProductId: 1 },
-  { unique: true, partialFilterExpression: { externalVendorId: { $type: "string", $ne: "" } } }
+  { unique: true, partialFilterExpression: { externalVendorId: { $type: "string", $gt: "" } } }
 );
 referralAssignmentSchema.index({ shareCode: 1 }, { unique: true });
 referralAssignmentSchema.index({ refCode: 1 }, { sparse: true });

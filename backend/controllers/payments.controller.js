@@ -547,7 +547,14 @@ async function processPaymentCompletion({
   // 7. Send Emails & WhatsApp Notifications
   const firstName = order.customerName ? order.customerName.split(" ")[0] : "Customer";
   const lastName = order.customerName ? order.customerName.split(" ").slice(1).join(" ") : "";
-  const addressStr = order.shippingAddress?.address || "Not provided";
+  const sa = order.shippingAddress || {};
+  const streetPart = sa.address && sa.address !== "Not provided" ? sa.address : "";
+  const cityPart = sa.city && sa.city !== "Not provided" ? sa.city : "";
+  const statePart = sa.state && sa.state !== "Not provided" ? sa.state : "";
+  const pinRaw = sa.postalCode || sa.pincode || "";
+  const pinPart = pinRaw && pinRaw !== "Not provided" ? `PIN: ${pinRaw}` : "";
+  const countryPart = sa.country && sa.country !== "Not provided" ? sa.country : "";
+  const addressStr = [streetPart, cityPart, statePart, pinPart, countryPart].filter(Boolean).join(", ") || "Not provided";
   const totalAmount = order.totalPrice;
 
   const buyerEmailHtml = generateBuyerEmail(firstName, productListHtml, totalAmount, finalOrderNumber, addressStr);
