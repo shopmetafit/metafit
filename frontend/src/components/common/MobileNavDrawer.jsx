@@ -15,6 +15,7 @@ import {
   Store,
   Phone,
   MessageCircle,
+  Handshake,
   LogOut,
   LogIn,
   Info,
@@ -38,6 +39,8 @@ const typoCorrectionMap = {
   "protien bite": "protein bite",
   "hare care": "hair care",
 };
+
+const partnerRegistrationUrl = "https://partner.mwellnessbazaar.com/become-vendor";
 
 const MobileNavDrawer = ({ isOpen, onClose }) => {
   const dispatch = useDispatch();
@@ -258,6 +261,28 @@ const MobileNavDrawer = ({ isOpen, onClose }) => {
               </div>
               <ChevronRight className="h-4 w-4 text-[#785E42] group-hover:translate-x-0.5 transition-all shrink-0" />
             </Link>
+
+            {/* Become a Partner */}
+            <a
+              href={partnerRegistrationUrl}
+              onClick={onClose}
+              className="flex items-center justify-between p-2.5 rounded-lg bg-gradient-to-r from-[#F4EFE6] to-[#EAE0D0] hover:opacity-95 text-[#382b1d] transition-all group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-[#443524] text-[#DAB78C] flex items-center justify-center shrink-0 shadow-xs">
+                  <Handshake className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#242221]">
+                    Become a Partner
+                  </p>
+                  <p className="text-[11px] text-[#785E42] truncate">
+                    Join &amp; sell your wellness products
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 text-[#785E42] group-hover:translate-x-0.5 transition-all shrink-0" />
+            </a>
           </div>
 
           {/* ── Shop by Category Section ── */}
@@ -324,14 +349,6 @@ const MobileNavDrawer = ({ isOpen, onClose }) => {
               >
                 <BookOpen className="h-4 w-4 text-[#443524]" />
                 <span>Wellness Blog & Articles</span>
-              </Link>
-              <Link
-                to="/vendor-register"
-                onClick={onClose}
-                className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-[#FAF7F2] hover:text-[#936639] transition-colors"
-              >
-                <Store className="h-4 w-4 text-[#443524]" />
-                <span>Become a Seller / Vendor</span>
               </Link>
               {user?.role === "admin" && (
                 <Link
