@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { X, ChevronRight, Phone, Menu, Leaf } from "lucide-react";
+import { X, ChevronRight, Phone, Menu, Leaf, Handshake } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchAllProducts } from "../../redux/slices/productSlice";
 
@@ -31,6 +31,8 @@ const categories = [
   },
 ];
 
+const partnerRegistrationUrl = "https://partner.mwellnessbazaar.com/become-vendor";
+
 const moreLinks = [
   {
     label: "Returns & Orders",
@@ -47,11 +49,6 @@ const moreLinks = [
   {
     label: "Contact Us",
     link: "/contactUs",
-  },
-  {
-    label: "Become a Vendor",
-    link: "https://partner.mwellnessbazaar.com/become-vendor",
-    external: true,
   },
 ];
 
@@ -202,15 +199,15 @@ const Navbar = ({ onOpenMobileNav }) => {
 
           {/* Sidebar Panel */}
 
-          <div className="w-72 sm:w-80 bg-herb-card h-full shadow-2xl overflow-y-auto flex-shrink-0 flex flex-col">
+          <div className="w-[min(90vw,24rem)] bg-herb-card h-full shadow-2xl overflow-y-auto flex-shrink-0 flex flex-col">
 
             {/* Sidebar Header */}
 
-            <div className="bg-herb-ink text-herb-background px-4 py-4 flex items-center justify-between flex-shrink-0">
+            <div className="bg-herb-ink text-herb-background px-2 py-6 flex items-center gap-1 flex-shrink-0">
 
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5">
 
-                <div className="w-9 h-9 rounded-lg overflow-hidden bg-white/95 border border-herb-wood-light/40 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-2xl overflow-hidden bg-white/95 border border-herb-wood-light/40 flex items-center justify-center flex-shrink-0">
                   <img
                     src="/metafit-logo.png"
                     alt="M Wellness Bazaar"
@@ -218,23 +215,34 @@ const Navbar = ({ onOpenMobileNav }) => {
                   />
                 </div>
 
-                <div>
-                  <div className="font-display font-bold text-base leading-tight text-herb-background">
+                <div className="h-12 w-px flex-shrink-0 bg-white/35" aria-hidden="true" />
+
+                <div className="min-w-0">
+                  <div className="font-display font-bold text-base leading-tight text-herb-background whitespace-nowrap">
                     Hello,{" "}
                     {user
                       ? user.name?.split(" ")[0]
                       : "Sign in"}
                   </div>
 
-                  <div className="text-xs text-herb-footer-accent">
+                  <div className="text-xs text-herb-footer-accent whitespace-nowrap">
                     M Wellness Bazaar
                   </div>
                 </div>
               </div>
 
+              <a
+                href={partnerRegistrationUrl}
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-amber-300 bg-gradient-to-r from-orange-500 to-amber-600 px-2 py-2 text-xs font-bold leading-none text-white shadow-[0_0_14px_rgba(251,146,60,0.3)] transition-colors hover:from-orange-600 hover:to-amber-700"
+              >
+                <Handshake className="h-4 w-4 shrink-0" />
+                <span>Become a Partner</span>
+              </a>
+
               <button
                 onClick={() => setMenuOpen(false)}
-                className="p-1.5 hover:bg-white/10 rounded transition-colors text-herb-background"
+                className="shrink-0 rounded p-1 hover:bg-white/10 transition-colors text-herb-background"
                 aria-label="Close menu"
               >
                 <X className="h-5 w-5" />
