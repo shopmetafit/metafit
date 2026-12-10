@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 const WhatsAppChat = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
-  const phoneNumber = '918302270668'; // WhatsApp phone number with country code
+  const phoneNumber = '918829912389'; // WhatsApp phone number with country code
   const message = 'Hello! I would like to know more about your wellness products and services.';
 
   const handleWhatsAppClick = () => {
