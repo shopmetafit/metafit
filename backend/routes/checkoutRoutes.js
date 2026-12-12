@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const Checkout = require("../models/Checkout");
+const CustomerInbox = require("../models/CustomerInbox");
 const Cart = require("../models/Cart");
 const Order = require("../models/Order");
 const Coupon = require("../models/Coupon");
@@ -387,6 +388,17 @@ router.post("/:id/finalize", protect, async (req, res) => {
           }
         }
       }
+      await CustomerInbox.updateMany(
+        {
+          status: "unpaid",
+          $or: [
+            ...(finalOrder.customerPhone ? [{ phone: String(finalOrder.customerPhone).replace(/\D/g, "").slice(-10) }] : []),
+            ...(finalOrder.customerEmail ? [{ email: String(finalOrder.customerEmail).trim().toLowerCase() }] : []),
+          ],
+        },
+        { $set: { status: "paid", paidAt: new Date() } }
+      ).catch(() => {});
+
       res.status(201).json(finalOrder);
     } else {
       res.status(400).json({ message: "Checkout is not paid" });
@@ -394,6 +406,58 @@ router.post("/:id/finalize", protect, async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Public: Save / update unpaid checkout lead into Customer Inbox
+router.post("/customer-inbox/lead", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const name = String(body.name || "").trim();
+    const email = String(body.email || "").trim().toLowerCase();
+    const rawDigits = String(body.phone || "").replace(/\D/g, "");
+    const phone = rawDigits.length > 10 ? rawDigits.slice(-10) : rawDigits;
+
+    if (!name || phone.length < 10) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid name and 10-digit phone number are required",
+      });
+    }
+
+    const items = Array.isArray(body.items)
+      ? body.items.map((item) => ({
+          productId: String(item.productId || ""),
+          name: String(item.name || ""),
+          price: Number(item.price || 0),
+          quantity: Number(item.quantity || 1),
+          image: String(item.image || ""),
+        }))
+      : [];
+
+    const doc = await CustomerInbox.findOneAndUpdate(
+      { phone, status: "unpaid" },
+      {
+        $set: {
+          name,
+          email,
+          phone,
+          address: String(body.address || "").trim(),
+          city: String(body.city || "").trim(),
+          state: String(body.state || "").trim(),
+          postalCode: String(body.postalCode || "").trim(),
+          items,
+          totalAmount: Number(body.totalAmount || 0),
+          status: "unpaid",
+        },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+
+    return res.status(200).json({ success: true, data: doc });
+  } catch (err) {
+    console.error("[CustomerInbox] Lead save error:", err?.message || err);
+    return res.status(500).json({ success: false, message: "Failed to save lead" });
   }
 });
 

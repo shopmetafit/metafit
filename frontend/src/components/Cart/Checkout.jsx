@@ -33,6 +33,20 @@ const CheckOut = () => {
   const navigate = useNavigate();
   const [checkoutId, setCheckoutId] = useState(null);
   const [email, setEmail] = useState("");
+  const isLoggedIn = Boolean(user || (typeof window !== "undefined" && localStorage.getItem("userToken")));
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [verifiedPhone, setVerifiedPhone] = useState("");
+  const [resendTimer, setResendTimer] = useState(0);
+
+  useEffect(() => {
+    if (resendTimer <= 0) return;
+    const t = setTimeout(() => setResendTimer((prev) => prev - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendTimer]);
   const [shippingAddress, setShippingAddress] = useState(() => {
     const nameParts = (user?.name || "").trim().split(" ");
     const firstName = nameParts[0] || "";
@@ -250,6 +264,59 @@ const CheckOut = () => {
   const serviceCharge = Math.round(subtotal * 0.03);
   const totalWithDelivery = subtotal + serviceCharge + deliveryCharge;
   const finalTotal = Math.round(Math.max(totalWithDelivery - couponDiscount, 0));
+
+  useEffect(() => {
+    const first = String(shippingAddress.firstName || "").trim();
+    const last = String(shippingAddress.lastName || "").trim();
+    const fullName = [first, last].filter(Boolean).join(" ") || String(shippingAddress.fullName || "").trim();
+    const rawDigits = String(shippingAddress.phone || "").replace(/\D/g, "");
+    const phoneDigits = rawDigits.length > 10 ? rawDigits.slice(-10) : rawDigits;
+    const cleanEmail = String(email || user?.email || "").trim();
+
+    if (!fullName || phoneDigits.length < 10) return;
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return;
+
+    const timer = setTimeout(() => {
+      const items = Array.isArray(cart?.products)
+        ? cart.products.map((item) => ({
+            productId: String(item.productId?._id || item.productId || ""),
+            name: String(item.name || item.productId?.name || "Product"),
+            price: Number(item.price || 0),
+            quantity: Number(item.quantity || 1),
+            image: String(item.image || item.productId?.images?.[0]?.url || ""),
+          }))
+        : [];
+
+      axios
+        .post(`${import.meta.env.VITE_BACKEND_URL}/api/checkout/customer-inbox/lead`, {
+          name: fullName,
+          email: cleanEmail,
+          phone: phoneDigits,
+          address: shippingAddress.address || "",
+          city: shippingAddress.city || "",
+          state: shippingAddress.state || "",
+          postalCode: shippingAddress.postalCode || "",
+          items,
+          totalAmount: finalTotal,
+        })
+        .catch(() => {});
+    }, 900);
+
+    return () => clearTimeout(timer);
+  }, [
+    shippingAddress.firstName,
+    shippingAddress.lastName,
+    shippingAddress.fullName,
+    shippingAddress.phone,
+    shippingAddress.address,
+    shippingAddress.city,
+    shippingAddress.state,
+    shippingAddress.postalCode,
+    email,
+    user?.email,
+    cart?.products,
+    finalTotal,
+  ]);
 
   const localShippingItems = isDestinationValidated
     ? (cart?.products?.filter((item) => {
@@ -561,6 +628,14 @@ const CheckOut = () => {
     }
 
     if (cart && cart.products.length > 0) {
+      if (!isLoggedIn) {
+        const cleanDigits = String(shippingAddress.phone || "").replace(/\D/g, "");
+        const tenDigitPhone = cleanDigits.length > 10 ? cleanDigits.slice(-10) : cleanDigits;
+        if (!isPhoneVerified || verifiedPhone !== tenDigitPhone) {
+          toast.error("Please verify your phone number via WhatsApp OTP before proceeding.");
+          return;
+        }
+      }
       const currentEmail = user ? user.email : email;
       localStorage.setItem(
         `shippingAddress_${currentEmail}`,
@@ -882,20 +957,128 @@ const CheckOut = () => {
             </div>
 
             <div className="mb-6">
-              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Phone *</label>
-              <input
-                type="tel"
-                placeholder="10-digit mobile number"
-                value={shippingAddress.phone}
-                onChange={(e) => {
-                  setShippingAddress({
-                    ...shippingAddress,
-                    phone: e.target.value,
-                  });
-                }}
-                className="w-full p-2.5 text-sm border border-gray-300 rounded-xl outline-none focus:border-[#A5794F]"
-                required
-              />
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">Phone *</label>
+                {!isLoggedIn && isPhoneVerified && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                    ✓ Verified
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="tel"
+                  placeholder="10-digit mobile number"
+                  value={shippingAddress.phone}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    const digits = val.replace(/\D/g, "");
+                    const tenDigits = digits.length > 10 ? digits.slice(-10) : digits;
+                    if (tenDigits !== verifiedPhone) {
+                      setIsPhoneVerified(false);
+                      setVerifiedPhone("");
+                      setOtpSent(false);
+                      setOtpCode("");
+                    }
+                    setShippingAddress({
+                      ...shippingAddress,
+                      phone: val,
+                    });
+                  }}
+                  className="flex-1 p-2.5 text-sm border border-gray-300 rounded-xl outline-none focus:border-[#A5794F]"
+                  required
+                />
+                {!isLoggedIn && !isPhoneVerified && (
+                  <button
+                    type="button"
+                    disabled={isSendingOtp || resendTimer > 0}
+                    onClick={async () => {
+                      const rawDigits = String(shippingAddress.phone || "").replace(/\D/g, "");
+                      const tenDigits = rawDigits.length > 10 ? rawDigits.slice(-10) : rawDigits;
+                      if (tenDigits.length < 10) {
+                        toast.error("Please enter a valid 10-digit phone number");
+                        return;
+                      }
+                      try {
+                        setIsSendingOtp(true);
+                        const res = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/auth/send-otp`, {
+                          phone: tenDigits,
+                        });
+                        if (res.data?.success) {
+                          setOtpSent(true);
+                          setOtpCode("");
+                          setResendTimer(30);
+                          toast.success(res.data?.message || "OTP sent to your WhatsApp number!");
+                        } else {
+                          toast.error(res.data?.message || "Failed to send OTP");
+                        }
+                      } catch (err) {
+                        toast.error(err?.response?.data?.message || "Failed to send OTP");
+                      } finally {
+                        setIsSendingOtp(false);
+                      }
+                    }}
+                    className="shrink-0 rounded-xl bg-[#292117] hover:bg-[#3d3122] text-white px-4 py-2.5 text-xs font-bold transition disabled:opacity-50 cursor-pointer"
+                  >
+                    {isSendingOtp
+                      ? "Sending..."
+                      : otpSent
+                        ? resendTimer > 0
+                          ? `Resend (${resendTimer}s)`
+                          : "Resend OTP"
+                        : "Send OTP"}
+                  </button>
+                )}
+              </div>
+
+              {!isLoggedIn && otpSent && !isPhoneVerified && (
+                <div className="mt-2.5 rounded-xl border border-[#A5794F]/30 bg-[#FAF7F2] p-3">
+                  <p className="mb-2 text-xs font-medium text-[#6E5136]">
+                    Enter the 6-digit OTP sent to your WhatsApp number
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                      placeholder="Enter 6-digit OTP"
+                      className="flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold tracking-widest text-gray-900 outline-none focus:border-[#A5794F]"
+                    />
+                    <button
+                      type="button"
+                      disabled={isVerifyingOtp || otpCode.trim().length < 4}
+                      onClick={async () => {
+                        const rawDigits = String(shippingAddress.phone || "").replace(/\D/g, "");
+                        const tenDigits = rawDigits.length > 10 ? rawDigits.slice(-10) : rawDigits;
+                        try {
+                          setIsVerifyingOtp(true);
+                          const res = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/auth/verify-otp`, {
+                            phone: tenDigits,
+                            otp: otpCode.trim(),
+                          });
+                          if (res.data?.success && res.data?.verified) {
+                            setIsPhoneVerified(true);
+                            setVerifiedPhone(tenDigits);
+                            setOtpSent(false);
+                            toast.success("Phone number verified!");
+                          } else {
+                            toast.error(res.data?.message || "Invalid OTP");
+                          }
+                        } catch (err) {
+                          toast.error(err?.response?.data?.message || "OTP verification failed");
+                        } finally {
+                          setIsVerifyingOtp(false);
+                        }
+                      }}
+                      className="shrink-0 rounded-lg bg-[#6E5136] hover:bg-[#573f29] text-white px-4 py-2 text-xs font-bold transition disabled:opacity-50 cursor-pointer"
+                    >
+                      {isVerifyingOtp ? "Verifying..." : "Verify OTP"}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
             <button
               type="submit"

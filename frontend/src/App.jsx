@@ -6,6 +6,7 @@ import store from "./redux/store";
 
 import UserLayout from "./components/Layout/UserLayout";
 import Collection from "./pages/CollectionPage";
+import VendorReferralStorePage from "./pages/VendorReferralStorePage";
 import ProtectedRoutes from "./components/common/ProtectedRoutes";
 import SessionExpiredModal from "./components/common/SessionExpiredModal";
 import { readReferralParams, saveReferralContext } from "./services/referralStorage";
@@ -121,6 +122,12 @@ const GtmPageViewTracker = () => {
   return null;
 };
 
+const HomeOrVendorStore = () => {
+  const location = useLocation();
+  const vendorId = new URLSearchParams(location.search).get("vendorId");
+  return vendorId ? <VendorReferralStorePage /> : <Collection />;
+};
+
 const App = () => {
   return (
     <Provider store={store}>
@@ -133,7 +140,8 @@ const App = () => {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<UserLayout />}>
-              <Route index element={<Collection />} />
+              <Route index element={<HomeOrVendorStore />} />
+              <Route path="vendor-store/:vendorId" element={<VendorReferralStorePage />} />
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
               <Route path="vendor-login" element={<VendorLogin />} />

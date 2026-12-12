@@ -6,6 +6,7 @@ const { generateBuyerEmail, generateSellerEmail, generateAdminOrderEmail } = req
 const { sendWhatsAppOrderConfirmation, sendWhatsAppAdminOrderNotification, sendWhatsAppVendorOrderNotification } = require("../config/whatsappServices");
 const Product = require("../models/Product");
 const Order = require("../models/Order");
+const CustomerInbox = require("../models/CustomerInbox");
 const User = require("../models/User");
 const Vendor = require("../models/Vendor");
 const AdminProductSale = require("../models/AdminProductSale");
@@ -409,6 +410,21 @@ async function processPaymentCompletion({
     atomicUpdate,
     { new: true }
   );
+
+  if (updatedOrder) {
+    const phoneDigits = String(updatedOrder.customerPhone || "").replace(/\D/g, "");
+    const phone = phoneDigits.length > 10 ? phoneDigits.slice(-10) : phoneDigits;
+    const emailNorm = String(updatedOrder.customerEmail || "").trim().toLowerCase();
+    const orConds = [];
+    if (phone) orConds.push({ phone });
+    if (emailNorm) orConds.push({ email: emailNorm });
+    if (orConds.length > 0) {
+      await CustomerInbox.updateMany(
+        { status: "unpaid", $or: orConds },
+        { $set: { status: "paid", paidAt: new Date() } }
+      ).catch(() => {});
+    }
+  }
 
   // If another concurrent request won the atomic race, return idempotent success
   if (!updatedOrder) {

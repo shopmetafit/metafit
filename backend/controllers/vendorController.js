@@ -4,6 +4,12 @@ const jwt = require("jsonwebtoken");
 const { sellerTransporter } = require("../utils/email");
 const { generateAdminVendorRequestEmail, generateVendorApprovalEmail } = require("../utils/emailTemplate");
 const { sendWhatsAppVendorOrderNotification } = require("../config/whatsappServices");
+const {
+  validateIFSC,
+  validateAccountNumber,
+  createContact,
+  createFundAccount,
+} = require("../utils/razorpayx");
 
 // REGISTER VENDOR
 exports.registerVendor = async (req, res) => {
@@ -20,6 +26,19 @@ exports.registerVendor = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(data.vendorPass, 10);
+
+    let validatedAccNo = data.bankAccNumber ? String(data.bankAccNumber).replace(/\s+/g, "").trim() : "";
+    let validatedIfsc = data.IFSCCode ? String(data.IFSCCode).trim().toUpperCase() : "";
+    const holderName = String(data.accountHolderName || data.vendorName || "").trim();
+
+    if (validatedAccNo || validatedIfsc) {
+      try {
+        if (validatedAccNo) validatedAccNo = validateAccountNumber(validatedAccNo);
+        if (validatedIfsc) validatedIfsc = validateIFSC(validatedIfsc);
+      } catch (bankErr) {
+        return res.status(400).json({ success: false, message: bankErr.message });
+      }
+    }
 
     const street = String(data.streetAddress || data.address || data.pickupAddress?.street || "").trim();
     const city = String(data.vendorCity || data.city || data.pickupAddress?.city || "").trim();
@@ -46,9 +65,9 @@ exports.registerVendor = async (req, res) => {
       phone: data.vendorPhone,
       password: hashedPassword,
 
-      bankAccountNumber: data.bankAccNumber,
-      ifscCode: data.IFSCCode,
-      accountHolderName: data.accountHolderName,
+      bankAccountNumber: validatedAccNo || undefined,
+      ifscCode: validatedIfsc || undefined,
+      accountHolderName: holderName || undefined,
 
       state: data.vendorState,
       city: data.vendorCity,
@@ -59,6 +78,35 @@ exports.registerVendor = async (req, res) => {
     });
 
     await newVendor.save();
+
+    if (
+      validatedAccNo &&
+      validatedIfsc &&
+      holderName &&
+      process.env.RAZORPAY_KEY_ID &&
+      process.env.RAZORPAY_KEY_SECRET
+    ) {
+      try {
+        const contactId = await createContact({
+          id: String(newVendor._id),
+          name: newVendor.vendorName || newVendor.businessName || holderName,
+          email: newVendor.email,
+          phone: newVendor.phone,
+        });
+        const fundAccountId = await createFundAccount(contactId, {
+          id: String(newVendor._id),
+          name: newVendor.vendorName || newVendor.businessName || holderName,
+          bank_holder_name: holderName,
+          bank_account_no: validatedAccNo,
+          ifsc: validatedIfsc,
+        });
+        newVendor.rp_contact_id = contactId;
+        newVendor.rp_fund_account_id = fundAccountId;
+        await newVendor.save();
+      } catch (rpErr) {
+        console.warn("[RazorpayX] Vendor onboarding skipped/failed:", rpErr?.message || rpErr);
+      }
+    }
 
     // Send admin notification email about new vendor registration
     try {

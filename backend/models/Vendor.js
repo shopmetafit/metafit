@@ -26,6 +26,9 @@ const vendorSchema = new mongoose.Schema({
   bankAccountNumber: String,
   ifscCode: String,
   accountHolderName: String,
+  rp_contact_id: { type: String, trim: true, default: "" },
+  rp_fund_account_id: { type: String, trim: true, default: "" },
+  balance_paise: { type: Number, default: 0, min: 0 },
 
   state: String,
   city: String,
