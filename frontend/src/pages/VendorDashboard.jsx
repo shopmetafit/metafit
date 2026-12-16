@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { vendorApiService } from "../services/vendorApi";
+import VendorPayoutPanel from "../components/VendorPayoutPanel";
 
 const VendorDashboard = () => {
   const [vendorInfo, setVendorInfo] = useState(null);
@@ -359,6 +360,8 @@ const VendorDashboard = () => {
               </div>
             </div>
           ) : null}
+
+          <VendorPayoutPanel />
         </div>
       </div>
     </div>

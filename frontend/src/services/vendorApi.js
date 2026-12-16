@@ -420,6 +420,26 @@ export const vendorApiService = {
     } catch (error) {
       throw error.response?.data || { message: 'Error processing image' };
     }
+  },
+
+  getVendorPayouts: async (params = {}) => {
+    try {
+      const baseUrl = import.meta.env.VITE_ADMIN_API_URL || import.meta.env.VITE_BACKEND_URL;
+      const response = await vendorApi.get('/vendor/payouts', { baseURL: baseUrl, params });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || { message: 'Unable to load payout history' };
+    }
+  },
+
+  requestVendorPayout: async (amountRupees) => {
+    try {
+      const baseUrl = import.meta.env.VITE_ADMIN_API_URL || import.meta.env.VITE_BACKEND_URL;
+      const response = await vendorApi.post('/vendor/payouts', { amountRupees }, { baseURL: baseUrl });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || { message: 'Unable to submit withdrawal request' };
+    }
   }
 };
 
