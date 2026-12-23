@@ -4,7 +4,7 @@ const User = require("../models/User");
 /*                               CONFIGURATION                                */
 /* -------------------------------------------------------------------------- */
 
-const OTP_EXPIRY_MINUTES = 10;
+const OTP_EXPIRY_MINUTES = 5;
 const MAX_OTP_ATTEMPTS = 3;
 const MAX_OTP_SEND_ATTEMPTS = 3;
 const OTP_RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000; // 5 minutes window
@@ -142,7 +142,6 @@ exports.sendOtpController = async (req, res) => {
     // Send OTP via WhatsApp
     try {
       await sendWhatsAppOTP(phone, otp);
-      console.log("[OTP SENT SUCCESS]", phone, otp);
     } catch (err) {
       console.error("[WhatsApp SEND ERROR]", err);
       return res.status(500).json({
@@ -224,9 +223,6 @@ exports.verifyOtpController = async (req, res) => {
         message: "Too many wrong attempts",
       });
     }
-
-    console.log("[DEBUG] Expected OTP:", otpData.otp);
-    console.log("[DEBUG] Received OTP:", otp);
 
     if (otpData.otp !== otp) {
       otpData.attempts += 1;

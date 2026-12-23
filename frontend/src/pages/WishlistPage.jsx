@@ -130,13 +130,14 @@ const WishlistPage = () => {
               <p className="text-gray-500 text-xs sm:text-sm max-w-sm mx-auto mb-6">
                 Explore our wellness catalog and tap the heart icon on products you want to save.
               </p>
-              <Link
-                to="/collections/all"
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#4E4033] hover:bg-[#044a42] text-white font-semibold rounded-md text-xs sm:text-sm transition-all shadow-xs"
+              <button
+                type="button"
+                onClick={() => navigate("/collections/all")}
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#4E4033] hover:bg-[#044a42] text-white font-semibold rounded-md text-xs sm:text-sm transition-all shadow-xs cursor-pointer"
               >
                 <ShoppingBag className="h-4 w-4" />
                 Explore Products
-              </Link>
+              </button>
             </div>
           ) : (
             <div>

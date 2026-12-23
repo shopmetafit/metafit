@@ -129,9 +129,15 @@ const ProductCard = ({ product, onProductClick }) => {
 
   const currentImage = hoveredImage || primaryImage;
 
-  const sellingPrice = Number(product.discountPrice || product.price || 0);
-  const mrpPrice = Number(product.price || 0);
-  const hasMrp = Boolean(product.discountPrice && mrpPrice > sellingPrice);
+  const firstVariant =
+    Array.isArray(product.variants) && product.variants.length > 0
+      ? product.variants[0]
+      : null;
+  const effectiveDiscount = firstVariant?.discountPrice ?? product.discountPrice;
+  const effectivePrice = firstVariant?.price ?? product.price;
+  const sellingPrice = Number(effectiveDiscount || effectivePrice || 0);
+  const mrpPrice = Number(effectivePrice || 0);
+  const hasMrp = Boolean(effectiveDiscount && mrpPrice > sellingPrice);
 
   const discountPercentage = hasMrp
     ? Math.round(((mrpPrice - sellingPrice) / mrpPrice) * 100)
@@ -334,4 +340,4 @@ const ProductGrid = ({
 };
 
 export { ProductCard };
-export default ProductGrid;
+export default ProductGrid;

@@ -14,6 +14,15 @@ const Login = () => {
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
+  const [otpSecondsLeft, setOtpSecondsLeft] = useState(0);
+
+  useEffect(() => {
+    if (!otpSent || otpSecondsLeft <= 0) return;
+    const timer = setInterval(() => {
+      setOtpSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [otpSent, otpSecondsLeft]);
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -58,6 +67,7 @@ const Login = () => {
     const result = await dispatch(sendOTP({ phone, checkUserExists: true }));
     if (sendOTP.fulfilled.match(result)) {
       setOtpSent(true);
+      setOtpSecondsLeft(300);
       toast.success("OTP sent successfully to WhatsApp");
     } else {
       toast.error(result.payload?.message || "Failed to send OTP");
@@ -155,7 +165,11 @@ const Login = () => {
                   className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-[#A5794F] focus:ring-2 focus:ring-[#A5794F]/20 transition tracking-widest text-center"
                 />
                 <div className="flex justify-between items-center mt-2">
-                  <span className="text-xs text-gray-500">Sent to your WhatsApp</span>
+                  <span className="text-xs text-gray-500">
+                    {otpSecondsLeft > 0
+                      ? `Sent to your WhatsApp · Expires in ${Math.floor(otpSecondsLeft / 60)}:${String(otpSecondsLeft % 60).padStart(2, "0")}`
+                      : "OTP expired. Please request a new OTP."}
+                  </span>
                   <button type="button" onClick={() => setOtpSent(false)} className="text-xs text-[#A5794F] hover:underline font-medium">Change Number</button>
                 </div>
               </div>
