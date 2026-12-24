@@ -38,7 +38,7 @@ const BlogDetail = lazy(() => import("./components/Blog/BlogDetail"));
 const RoutineBuilderPage = lazy(() => import("./pages/RoutineBuilderPage"));
 
 const VendorLogin = lazy(() => import("./pages/VendorLogin"));
-const VendorRegister = lazy(() => import("./pages/VendorRegister"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 const VendorDashboard = lazy(() => import("./pages/VendorDashboard"));
 const VendorOrdersPage = lazy(() => import("./pages/VendorOrdersPage"));
 const VendorManageProducts = lazy(() => import("./pages/VendorManageProducts"));
@@ -145,7 +145,6 @@ const App = () => {
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
               <Route path="vendor-login" element={<VendorLogin />} />
-              <Route path="vendor-register" element={<VendorRegister />} />
               <Route path="vendor-dashboard" element={<VendorDashboard />} />
               <Route path="vendor/orders" element={<VendorOrdersPage />} />
               <Route path="vendor/manage-products" element={<VendorManageProducts />} />
@@ -189,6 +188,7 @@ const App = () => {
               <Route path="blog" element={<BlogList />} />
               <Route path="blog/:slug" element={<BlogDetail />} />
               <Route path="routine-builder" element={<RoutineBuilderPage />} />
+              <Route path="*" element={<NotFound />} />
 
             </Route>
             <Route
