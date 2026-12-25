@@ -175,6 +175,22 @@ router.post("/login-otp", async (req, res) => {
       });
     }
 
+    if (Date.now() > otpData.createdAt + 5 * 60 * 1000) {
+      otpStore.delete(normalizedPhone);
+      return res.status(400).json({
+        success: false,
+        message: "OTP expired",
+      });
+    }
+
+    if (otpData.attempts >= 3) {
+      otpStore.delete(normalizedPhone);
+      return res.status(429).json({
+        success: false,
+        message: "Too many wrong attempts",
+      });
+    }
+
     if (otpData.otp !== otp) {
       otpData.attempts += 1;
 

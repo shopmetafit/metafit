@@ -26,6 +26,16 @@ const MyOrdersPage = () => {
   const { orders, loading, error } = useSelector((state) => state.orders);
   const { user } = useSelector((state) => state.auth);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState(null);
+  const [activeTab, setActiveTab] = useState("paid");
+
+  const isPaidOrder = (order) =>
+    Boolean(
+      order.isPaid ||
+        (order.paymentStatus && String(order.paymentStatus).toLowerCase() === "paid")
+    );
+  const paidOrders = orders.filter(isPaidOrder);
+  const pendingOrders = orders.filter((order) => !isPaidOrder(order));
+  const displayedOrders = activeTab === "paid" ? paidOrders : pendingOrders;
 
   useEffect(() => {
     const token = localStorage.getItem("userToken");
@@ -217,11 +227,35 @@ const MyOrdersPage = () => {
               View your order history, track shipments, and download invoices
             </p>
           </div>
+          <div className="inline-flex rounded-lg border border-gray-200 bg-white p-1 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab("paid")}
+              className={`px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+                activeTab === "paid"
+                  ? "bg-[#4E4033] text-white"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              My Orders ({paidOrders.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("pending")}
+              className={`px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+                activeTab === "pending"
+                  ? "bg-[#4E4033] text-white"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              Pending Orders ({pendingOrders.length})
+            </button>
+          </div>
         </div>
 
-        {orders.length > 0 ? (
+        {displayedOrders.length > 0 ? (
           <div className="space-y-6">
-            {orders.map((order) => {
+            {displayedOrders.map((order) => {
               const addr = order.shippingAddress || {};
               const recipientName =
                 addr.fullName ||

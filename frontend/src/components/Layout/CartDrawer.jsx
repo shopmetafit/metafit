@@ -65,7 +65,10 @@ const CartDrawer = ({ drawerOpen, togglerCartOpen, activeTab = 'cart', setActive
           <p className="text-gray-600 font-semibold mb-1">Your wishlist is empty</p>
           <p className="text-gray-400 text-sm mb-6">Save items you love here</p>
           <button
-            onClick={togglerCartOpen}
+            onClick={() => {
+              togglerCartOpen();
+              navigate("/collections/all");
+            }}
             className="px-6 py-2.5 bg-[#A5794F] hover:bg-[#6E5136] text-white font-semibold rounded-full text-sm transition-colors"
           >
             Explore Products

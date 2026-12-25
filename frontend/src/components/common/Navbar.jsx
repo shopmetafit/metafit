@@ -154,11 +154,6 @@ const Navbar = ({ onOpenMobileNav }) => {
             Explore
           </Link>
 
-          {/* BECOME A SELLER */}
-          <Link to="/vendor-register" className={navLinkClass}>
-            Become a Seller
-          </Link>
-
           {/* BLOG */}
           <Link to="/blog" className={navLinkClass}>
             Blog
