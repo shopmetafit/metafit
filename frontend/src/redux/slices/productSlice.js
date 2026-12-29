@@ -312,7 +312,12 @@ const productsSlice = createSlice({
       .addCase(fetchAllProducts.fulfilled, (state, action) => {
           // console.log("Action Payload:", action.payload);
         state.loading = false;
-        state.allProducts = action.payload; // store unfiltered list
+        const payload = action.payload;
+        state.allProducts = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.products)
+            ? payload.products
+            : []; // store unfiltered list
       })
       .addCase(fetchAllProducts.rejected, (state, action) => {
         state.loading = false;

@@ -73,7 +73,7 @@ const Navbar = ({ onOpenMobileNav }) => {
   };
 
   const dynamicCategories = useMemo(() => {
-    return (allProducts || []).reduce(
+    return (Array.isArray(allProducts) ? allProducts : []).reduce(
       (acc, product) => {
         let category = product.category?.trim();
 
