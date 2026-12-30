@@ -42,7 +42,8 @@
   <meta property="og:description"
     content="Discover wellness, Ayurvedic, healthcare and lifestyle products at M Wellness Bazaar." />
 
-  <meta property="og:image" content="https://res.cloudinary.com/diqbny8ne/image/upload/M_Wellness_Bazaar_Logo_k776aq.png" />
+  <meta property="og:image"
+    content="https://res.cloudinary.com/diqbny8ne/image/upload/M_Wellness_Bazaar_Logo_k776aq.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="600" />
   <meta property="og:image:height" content="600" />
@@ -63,7 +64,8 @@
   <meta name="twitter:description"
     content="Discover wellness, Ayurvedic, healthcare and lifestyle products at M Wellness Bazaar." />
 
-  <meta name="twitter:image" content="https://res.cloudinary.com/diqbny8ne/image/upload/M_Wellness_Bazaar_Logo_k776aq.png" />
+  <meta name="twitter:image"
+    content="https://res.cloudinary.com/diqbny8ne/image/upload/M_Wellness_Bazaar_Logo_k776aq.png" />
 
   <meta name="twitter:image:alt" content="M Wellness Bazaar" />
 
@@ -112,6 +114,23 @@
     fbq("track", "PageView");
   </script>
   <!-- End Meta Pixel Code -->
+
+  <!-- Metricool Tracker -->
+  <script>
+    function loadScript(a) {
+      var b = document.getElementsByTagName("head")[0],
+        c = document.createElement("script");
+      c.type = "text/javascript";
+      c.src = "https://tracker.metricool.com/resources/be.js";
+      c.onreadystatechange = a;
+      c.onload = a;
+      b.appendChild(c);
+    }
+    loadScript(function () {
+      beTracker.t({ hash: "b2c50cc0dbab5ced10a5c57a2a2f461d" });
+    });
+  </script>
+  <!-- End Metricool Tracker -->
 
 </head>
 
