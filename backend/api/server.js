@@ -33,6 +33,7 @@ const referralRoutes = require("../routes/referralRoutes");
 const adminCompatRoutes = require("../routes/adminCompatRoutes");
 const adminProductRequestRoutes = require("../routes/adminProductRequestRoutes");
 const sitemapRoutes = require("../routes/sitemapRoutes");
+const feedRoutes = require("../routes/feedRoutes");
 const reviewRoutes = require("../routes/reviewRoutes");
 const addressRoutes = require("../routes/addressRoutes");
 const aiRoutineRoutes = require("../routes/aiRoutineRoutes");
@@ -103,6 +104,7 @@ app.get("/", (req, res) => {
 })
 
 app.use("/sitemap.xml", sitemapRoutes);
+app.use("/feed.xml", feedRoutes);
 
 // API Routes
 app.use("/api/blogs", blogRoutes);
