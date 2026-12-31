@@ -1,5 +1,6 @@
 import Hero from "../components/Layout/Hero";
 import ProductGrid from "../components/Products/ProductGrid";
+import DynamicProductSection from "../components/Products/DynamicProductSection";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchProductsByFilters } from "../redux/slices/productSlice";
 import { useEffect, useState } from "react";
@@ -160,6 +161,8 @@ const Home = () => {
               </button>
             </div>
           </section>
+
+          <DynamicProductSection />
 
           {/* ── Why Choose MetaFit ── */}
           <section className="bg-white rounded-lg shadow-sm p-5">
