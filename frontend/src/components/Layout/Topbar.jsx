@@ -644,11 +644,11 @@ const Topbar = ({ onOpenMobileNav }) => {
             to="/"
             className="flex items-center gap-2 sm:gap-2.5 hover:opacity-95 rounded px-1 py-1 flex-shrink-0 group"
           >
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg overflow-hidden bg-white/95 border border-white/20 flex items-center justify-center shadow-sm transition-all group-hover:shadow-white/30 flex-shrink-0 p-0.5">
+            <div className="w-12 h-10 sm:w-14 sm:h-11 rounded-lg overflow-hidden bg-[#FDF9F3] border border-white/20 flex items-center justify-center shadow-sm transition-all group-hover:shadow-white/30 flex-shrink-0 px-1 py-0.5">
               <img
                 src="/metafit-logo.png"
                 alt="M Wellness Bazaar"
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain scale-110"
               />
             </div>
 

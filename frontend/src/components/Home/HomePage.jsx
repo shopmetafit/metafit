@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import DynamicProductSection from "../Products/DynamicProductSection";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -41,11 +42,11 @@ const Hero = () => (
 
     <div className="relative h-full px-4 sm:px-8 text-center max-w-2xl mx-auto flex flex-col items-center justify-center">
       {/* Brand Logo */}
-      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white shadow-sm border border-black/10 flex items-center justify-center p-1 mb-2">
+      <div className="w-20 h-16 sm:w-24 sm:h-20 rounded-2xl bg-[#FDF9F3] shadow-sm border border-black/10 flex items-center justify-center px-2 py-1 mb-2.5">
         <img
           src="/metafit-logo.png"
           alt="M Wellness Bazaar"
-          className="w-full h-full object-contain"
+          className="w-full h-full object-contain scale-105"
         />
       </div>
 
@@ -879,7 +880,7 @@ const HomePage = () => {
   return (
     <div className="space-y-10 sm:space-y-14 pb-6">
       <Hero />
-      <TodaysDeals products={allProducts} loading={isInitialLoading} />
+      <DynamicProductSection />
       <ExploreCategories products={allProducts} loading={isInitialLoading} />
       <ExploreBrands products={allProducts} loading={isInitialLoading} />
       <WelcomeSection />
